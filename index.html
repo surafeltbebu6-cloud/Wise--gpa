@@ -30,15 +30,15 @@ nav button{flex:1;border:0;border-radius:0;background:none;padding:10px 2px;colo
 </style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6d3fd1"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <div id="app"></div><nav id="nav"></nav><div id="modal"></div><div id="toast"></div>
 <script>
-const GR=['A','A−','B+','B','B−','C+','C','C−','D','F'],DEF={A:4,'A−':3.75,'B+':3.5,B:3,'B−':2.75,'C+':2.5,C:2,'C−':1.75,D:1,F:0};
+const GR=['A+','A','A−','B+','B','B−','C+','C','C−','D','F'],DEF={'A+':4,A:4,'A−':3.75,'B+':3.5,B:3,'B−':2.75,'C+':2.5,C:2,'C−':1.75,D:1,F:0};
 const fresh=()=>({v:1,setup:false,prof:{name:'',id:'',dept:'',year:''},years:[{s:[[],[]]}],docs:[],plan:[],wi:{},theme:'system',g:{...DEF}});
 let ALL,S;try{ALL=JSON.parse(localStorage.getItem('wise2'));if(!ALL||!ALL.p||!ALL.p[ALL.cur])throw 0}catch(e){let o=null;try{o=JSON.parse(localStorage.getItem('wise'))}catch(x){}if(!o||o.v!==1)o=fresh();const i='p'+Date.now().toString(36);ALL={cur:i,p:{[i]:o}}}
-S=ALL.p[ALL.cur];
+S=ALL.p[ALL.cur];Object.values(ALL.p).forEach(p=>{p.g={...DEF,...p.g}});
 const pname=p=>p.prof.name||p.prof.id||'Unnamed student';
 let V={tab:'home',y:0,s:0,sub:null,doc:null,img:null,exp:null};
 const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem('wise2',JSON.stringify(ALL))}catch(e){toast('Could not save to device storage')}};
-const uid=()=>Math.random().toString(36).slice(2,9),gp=g=>S.g[g]??0,f2=x=>isFinite(x)?x.toFixed(2):'—',NP='Not provided';
+const uid=()=>Math.random().toString(36).slice(2,9),gp=g=>S.g[g]??DEF[g]??0,f2=x=>isFinite(x)?x.toFixed(2):'—',NP='Not provided';
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function theme(){const r=document.documentElement;S.theme==='system'?r.removeAttribute('data-theme'):r.dataset.theme=S.theme}
 function calc(cs,pf){let cr=0,qp=0;cs.forEach(c=>{cr+=c.credit;qp+=c.credit*(pf?pf(c):gp(c.grade))});return{n:cs.length,cr,qp,gpa:cr?qp/cr:NaN}}
@@ -115,7 +115,7 @@ function copyBk(){const t=$('bk');t.select();try{navigator.clipboard.writeText(t
 function dlBk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ALL)],{type:'application/json'}));a.download='wise-gpa-backup.json';document.body.appendChild(a);a.click();a.remove();toast('If nothing downloaded, use Copy backup')}
 function fileBk(f){if(!f)return;const r=new FileReader();r.onload=()=>prevBk(r.result);r.readAsText(f)}
 function prevBk(t){let b;try{b=JSON.parse(t);if(b.v===1&&b.years)b={cur:'p1',p:{p1:b}};if(!b.p||!b.p[b.cur])throw 0;Object.values(b.p).forEach(q=>{if(q.v!==1||!Array.isArray(q.years)||q.years.length<1||q.years.length>7||!q.prof||!q.g)throw 0;q.years.forEach(y=>{if(y.s.length!==2||y.s.some(s=>s.length>10||s.some(c=>!c.name||!(c.credit>0)||!(c.grade in q.g))))throw 0})})}catch(e){return toast('Not a valid WISE GPA backup.')}
-const ps=Object.values(b.p),cs=ps.flatMap(q=>q.years.flatMap(y=>y.s.flat()));B=b;modal(`<h2>Restore backup?</h2><p><b>WARNING:</b> Restoring this backup will replace your current academic data.</p><table><tr><td>Profiles</td><td>${ps.map(q=>esc(pname(q))).join(', ')}</td></tr><tr><td>Courses</td><td>${cs.length}</td></tr><tr><td>Saved documents</td><td>${ps.reduce((n,q)=>n+(q.docs||[]).length,0)}</td></tr></table><div class="row sp" style="margin-top:12px"><button onclick="closeM()">Cancel</button><button class="p" onclick="ALL=B;S=ALL.p[ALL.cur];save();theme();closeM();V={tab:'home',y:0,s:0};R();toast('Backup restored')">Restore</button></div>`)}let B;
+const ps=Object.values(b.p),cs=ps.flatMap(q=>q.years.flatMap(y=>y.s.flat()));B=b;modal(`<h2>Restore backup?</h2><p><b>WARNING:</b> Restoring this backup will replace your current academic data.</p><table><tr><td>Profiles</td><td>${ps.map(q=>esc(pname(q))).join(', ')}</td></tr><tr><td>Courses</td><td>${cs.length}</td></tr><tr><td>Saved documents</td><td>${ps.reduce((n,q)=>n+(q.docs||[]).length,0)}</td></tr></table><div class="row sp" style="margin-top:12px"><button onclick="closeM()">Cancel</button><button class="p" onclick="ALL=B;Object.values(ALL.p).forEach(p=>{p.g={...DEF,...p.g}});S=ALL.p[ALL.cur];save();theme();closeM();V={tab:'home',y:0,s:0};R();toast('Backup restored')">Restore</button></div>`)}let B;
 
 /* planning, what-if, target */
 function planPage(){return planTop()}
